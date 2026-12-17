@@ -1,0 +1,12 @@
+diff --git a/ck/Zilux2/web/src/ui/huayuSettings.ts b/ck/port-build/huayu-work/web/src/ui/huayuSettings.ts
+index d79e79e..4c15aa5 100644
+--- a/ck/Zilux2/web/src/ui/huayuSettings.ts
++++ b/ck/port-build/huayu-work/web/src/ui/huayuSettings.ts
+@@ -410,3 +410,7 @@ export function buildShapeSequence(cfg: Readonly<HuayuSettings>, count: number,
+     return chosen;
+   });
+ }
++
++/** Folia 移植：把上游不导出的 normalize 暴露给引擎入口与行为测试（仍不读 localStorage）。 */
++export { normalize as normalizeHuayuSettings };
++
