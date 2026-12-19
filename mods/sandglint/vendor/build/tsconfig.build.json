@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/sandglintEngineEntry.ts",
+    "src/ui/sandglintFoliaLayer.ts",
+    "src/ui/lyricFont.ts",
+    "src/ui/sandglintStage.ts",
+    "src/ui/sandglint/**/*.ts",
+    "src/ui/coverColors.ts",
+    "src/ui/lyricStage.ts",
+    "src/ui/letterStage/**/*.ts",
+    "src/core/bridge.ts",
+    "src/online/client.ts",
+    "src/online/types.ts"
+  ]
+}
