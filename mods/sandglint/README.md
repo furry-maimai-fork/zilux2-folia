@@ -283,7 +283,7 @@ sandglint/
 
 见 [`vendor/build/README.md`](vendor/build/README.md)。简述：Vite 8 单文件构建
 （`vite.sandglint.config.ts`，`minify:false`，`target:'chrome120'`，`inlineDynamicImports`），
-`vendor/build/src.tar.gz` 解压后是打完补丁的完整 `web/src`（压缩以符合模组市场 300 文件上限），`vendor/build/patches` 是相对 Zilux2
+`vendor/build/src/` 只放构建实际加载的 22 个源文件（已打补丁；其余上游代码见 Zilux2 v1.4.0 commit `68af644`），`vendor/build/patches` 是相对 Zilux2
 `68af644` 的 7 个文件 diff；需要把 `node_modules` junction 到 Folia 仓库的 `node_modules`。
 产物约 137 KB（gzip ~47 KB），不依赖 three/pixi 或任何第三方运行时。
 

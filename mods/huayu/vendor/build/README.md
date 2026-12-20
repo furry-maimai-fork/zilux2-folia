@@ -10,7 +10,7 @@ KaFuuChino2006/Zilux2 **v1.3.18**（AGPL-3.0，见模组根目录 `LICENSE`）�
 | `src/huayuEngineEntry.ts` | 新增 | 引擎入口：导出 `createHuayuStage`、上游 catalog / defaults / `normalizeHuayuSettings`、Folia 适配层注入函数 |
 | `src/ui/huayuFoliaAdapter.ts` | 新增 | Folia 适配替身：播放器状态 / `playAt` / `onlineArtwork` / `coverColorsOfUrl`（Zilux2 `coverColors.ts` 纯前端算法） |
 | `src/ui/huayu.ts` | 修改 | 上游真实舞台（30 形状、逐字跟唱、引用、撤回、拆句、会话栏、输入条、镜头、动效）。改动见 `huayu.ts.patch` |
-| `src/ui/huayuSettings.ts` | 修改（只加一行导出） | 上游设置默认值 / normalize；末尾 `export { normalize as normalizeHuayuSettings }`，见 `huayuSettings.ts.patch` |
+| `src/ui/huayuSettings.ts` | 修改 | 上游设置默认值 / normalize；去掉 `localStorage` 读取/写入，模块加载不再访问宿主存储，并导出 `normalizeHuayuSettings`，见 `huayuSettings.ts.patch` |
 | `src/ui/huayuMessageMotifs.ts` | 原样 | 上游消息线条 / 图案绘制（30 种形状中线条类） |
 | `src/ui/lyricFont.ts` | 移植工作区的 Folia 替身 | 上游 `lyricFont.ts` 的替身：`setFoliaFontStack` / `lyricFontStack`；见 `lyricFont.ts.patch` |
 | `vite.huayu.config.ts` | 新增 | `lib es`、`inlineDynamicImports`、`minify:false`、`publicDir:false`、`outDir:../dist-huayu`、target chrome120 |
@@ -32,7 +32,7 @@ KaFuuChino2006/Zilux2 **v1.3.18**（AGPL-3.0，见模组根目录 `LICENSE`）�
    暂停发消息也能正常入场）。
 6. **`paintRail` 负宽度保护**：运行中关掉 `showContacts` 或窗口缩到 <760 时 `railW=0` 而 `railAlpha` 仍在淡出，
    上游会以负宽度调 `roundRect` 抛 `IndexSizeError` 并标记 `.is-failed`。现在 `railW <= 0` 直接停止绘制并清淡出状态。
-7. **`huayuSettings.ts`**：只把不导出的 `normalize` 以 `normalizeHuayuSettings` 导出（供行为测试逐项对照）。
+7. **`huayuSettings.ts`**：去掉对宿主 `localStorage` 的访问——`readStored()` 直接返回 `DEFAULT_HUAYU_SETTINGS`（模块加载时的 `live` 初始化不再读取 `zilux2.huayu.settings`），`saveHuayuSettings` 只更新内存、不写存储，并保留 `normalizeHuayuSettings` 导出。Folia 的参数始终由宿主设置传入。
 8. **`lyricFont.ts`**：用移植工作区里已改好的 Folia 替身覆盖（宿主字体栈）。
 9. **宿主关键词着色（Glyph 级）**：`Glyph` 增加可选 `color`；`glyphsOf` 按 `line.text` 的原文偏移与
    `line.keywordRanges`（client 由主题 `wordColors` 生成）把词切成 pieces 并插值时间；`words` 为空时整行也按区间切；
@@ -52,4 +52,4 @@ Zilux2 v1.3.18（AGPL-3.0）；本目录 + 模组根 `LICENSE` 即对应源码�
 3. 装依赖后执行 `node node_modules/vite/bin/vite.js build --config vite.huayu.config.ts` → `../dist-huayu/huayu-engine.mjs`。
 4. 把产物复制为 `mods/huayu/vendor/huayu-engine.mjs`。
 
-本次构建环境：Vite v8.4.2（`D:\folia\folia-major\node_modules\vite`），产物 `huayu-engine.mjs` 113 705 bytes（113.70 kB，gzip ≈ 37.3 kB，SHA-256 `B1FCD7E5…97E320`）。
+本次构建环境：Vite v8.4.2（`D:\folia\folia-major\node_modules\vite`），产物 `huayu-engine.mjs` 113 505 bytes（113.50 kB，gzip ≈ 36.4 kB，SHA-256 `ADFD5D99…88532`）；bundle 中 `localStorage` 出现 0 次。

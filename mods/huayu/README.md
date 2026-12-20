@@ -360,6 +360,6 @@ Folia 播放队列/点播/事件、六张专辑封面测试图、暂停/时间/�
 
 - 构建工作区：`D:\folia\ck\port-build\huayu-work\`（`web/` 为 Zilux2 `web/src` 的副本 + 修改；`dist-huayu/` 为产物；
   `harness/` 为测试 harness 副本与测试图片；`shots/` 为中间截图；`verify.mjs` / `browser-test.mjs` / `make-previews.mjs` 为验证脚本）。
-- Vite：`D:\folia\folia-major\node_modules\vite`（v8.4.2）；引擎包 113.70 kB（未压缩，gzip ≈ 37.3 kB）。
+- Vite：`D:\folia\folia-major\node_modules\vite`（v8.4.2）；引擎包 113.50 kB（未压缩，gzip ≈ 36.4 kB）。
 - 构建产物 SHA-256 与 `vendor/huayu-engine.mjs` 一致；`check.mjs` 只读文件夹，不会改其他模组或仓库。
-- 最终引擎：`huayu-engine.mjs` 113 705 bytes，SHA-256 `B1FCD7E561140575F01A3F91651D6CE5227764217B09801BCB1F365E3397E320`。
+- 最终引擎：`huayu-engine.mjs` 113 505 bytes，SHA-256 `ADFD5D998346EB15B9B7BA4D217558A67563CD5F9D5CBC5CCC76F0D390488532`。

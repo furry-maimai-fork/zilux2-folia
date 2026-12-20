@@ -288,7 +288,6 @@ var DEFAULT_HUAYU_SETTINGS = {
 	avatarShape: "circle",
 	bgMode: "off"
 };
-var key = "zilux2.huayu.settings";
 var clamp = (value, min, max) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 var readNumber = (value, fallback, min, max) => typeof value === "number" && Number.isFinite(value) ? clamp(value, min, max) : fallback;
 var readInt = (value, fallback, min, max) => Math.round(readNumber(value, fallback, min, max));
@@ -301,7 +300,7 @@ var readAvatarText = (value, fallback) => {
 	const text = Array.from(value.trim()).slice(0, 2).join("");
 	return text.length > 0 ? text : fallback;
 };
-/** 头像图片：只认 data URL，长度按 localStorage 余量兜一个上限。 */
+/** 头像图片：只认 data URL，长度按宿主设置体积兜一个上限。 */
 var readImage = (value) => {
 	if (typeof value !== "string") return "";
 	const text = value.trim();
@@ -371,13 +370,7 @@ function normalize(input) {
 	};
 }
 function readStored() {
-	try {
-		const raw = localStorage.getItem(key);
-		if (!raw) return { ...DEFAULT_HUAYU_SETTINGS };
-		return normalize(JSON.parse(raw));
-	} catch {
-		return { ...DEFAULT_HUAYU_SETTINGS };
-	}
+	return { ...DEFAULT_HUAYU_SETTINGS };
 }
 /** 舞台每帧直接读这个对象：不复制、不分配，拖动滑杆零延迟。 */
 var live = readStored();
@@ -385,12 +378,9 @@ var live = readStored();
 function huayuSettings() {
 	return live;
 }
-/** 保存到本机并立刻生效。 */
+/** 立刻生效；Folia 的持久化由宿主设置面板负责，这里不写页面存储。 */
 function saveHuayuSettings(value = live) {
 	live = normalize(value);
-	try {
-		localStorage.setItem(key, JSON.stringify(live));
-	} catch {}
 }
 /** 按歌词顺序计算，跳播、重播均复用相同的历史。 */
 function buildShapeSequence(cfg, count, random) {

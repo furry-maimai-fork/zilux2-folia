@@ -1,6 +1,6 @@
 # 流麻闪粉 Sandglint · 引擎构建源（AGPL-3.0 对应源码）
 
-本目录是 `vendor/sandglint-engine.mjs` 的完整可重建源码与构建配置。引擎来自
+本目录是 `vendor/sandglint-engine.mjs` 的最小可重建源码与构建配置。引擎来自
 **KaFuuChino2006/Zilux2 v1.4.0**（commit `68af644`，即 release `89dd6d5` 加默认配方修复）
 的 `web/src`，按 Folia/Folium 1 移植要求修改；上游是 AGPL-3.0，本目录与整份源码一起按
 AGPL-3.0 提供，许可证见模组根目录 `LICENSE`（复制自 Zilux2）。
@@ -9,16 +9,16 @@ AGPL-3.0 提供，许可证见模组根目录 `LICENSE`（复制自 Zilux2）。
 
 ```
 vendor/build/
-  src.tar.gz              从 Zilux2 web/src 复制的完整源码（已含下列修补；解压得到 src/，压缩以避免超过模组市场 300 文件上限）
+  src/                     只含流麻闪粉构建实际加载的 22 个源文件（普通文件，已含下列修补）
   patches/                 仅改过的 7 个上游文件 vs Zilux2 68af644 的 unified diff
-  sandglintEngineEntry.ts  在 src/ 根：Folia 引擎入口（新增）
-  src/ui/sandglintFoliaLayer.ts  透明背景 Canvas2D 歌词层（新增）
   vite.sandglint.config.ts Vite 构建配置（单文件、不压缩、chrome120）
-  package.json / tsconfig*.json
+  package.json / tsconfig.json
   README.md                本文件
 ```
 
-`src.tar.gz` 解压出的 `src/` 里与本次构建真正相关的模块（23 个）：
+`src/` 只放了构建流麻闪粉实际加载的 22 个文件，不包含 Zilux2 的 `audio/`、`airplay.ts`、播放器、
+设置页等无关模块；其余上游源码请取 **KaFuuChino2006/Zilux2 v1.4.0 commit `68af644`** 的
+`web/src`。22 个文件是：
 
 - `src/sandglintEngineEntry.ts`（新增入口）
 - `src/ui/sandglintStage.ts`、`src/ui/sandglint/{render,score,arrival,camera,director,settings}.ts`
@@ -26,18 +26,18 @@ vendor/build/
 - `src/ui/letterStage/{layout,motion,inkMath}.ts`（入场姿态与字形盐值）
 - `src/ui/lyricFont.ts`（Folia 字体桥，整体替换）
 - `src/ui/sandglintFoliaLayer.ts`（新增透明层）
-- `src/ui/coverColors.ts`、`src/ui/lyricStage.ts` 只以 `import type` 参与类型，运行时被擦除。
+- `src/ui/coverColors.ts`、`src/ui/lyricStage.ts` 只被 `import type` 引用；Vite 转译时完全擦除，
+  因此这里不复制这两份纯类型模块（需要 `tsc` 时从上游取）。
 
 没有打包 `three`、`pixi` 或任何第三方运行时；构建产物不发起网络请求，也不读取
 `localStorage` / `sessionStorage`（见下）。
 
 ## 重建
 
-需要 Node 24 与 Folia 仓库已安装的构建依赖（Vite 8.4.2、TypeScript 7.0.2）。
+需要 Node 24 与 Folia 仓库已安装的构建依赖（Vite 8.4.2）。
 
 ```powershell
 cd D:\folia\folia-major\mods\sandglint\vendor\build
-tar -xzf src.tar.gz        # Windows 10+ 自带 bsdtar；解压出 src/
 # 只借用依赖，不把 node_modules 打进模组；构建完可删掉这个 junction
 New-Item -ItemType Junction -Path node_modules -Target D:\folia\folia-major\node_modules
 node node_modules\vite\bin\vite.js build --config vite.sandglint.config.ts
@@ -51,13 +51,16 @@ Remove-Item node_modules   # junction，仅删除链接
   该选项 deprecation 警告，但会正确把 `import('./sandglint/render')` 内联进单文件）、
   `target: 'chrome120'`、`.glsl?raw` 由 Vite 原样内联为字符串。
 - 产物大小约 137 KB（gzip ~47 KB），导出 `catalog`、`createSandglintEngine`、`normalizeSettings`。
-- `tsconfig.build.json` 只给可选类型检查用（`tsc --noEmit -p tsconfig.build.json`）；
-  Vite/esbuild 构建不做类型检查。完整 `web/src` 里还有依赖 @chenglou/pretext、pixi 等
-  上游其它模块用的包，它们不在本次 bundle 的依赖图里。
+- 本目录已用这 22 个文件实际重建：Vite 报告 `23 modules transformed`（含一个 Vite 内部模块）；
+  产物 136,798 bytes，与提交的 `vendor/sandglint-engine.mjs` SHA-256
+  `8a0010109f8397300adbad090c7cddf1d6004e3ad4c6473c0aa209829de941ed` 完全一致。
+- Vite/esbuild 构建不做类型检查；这里不再附带完整 `web/src` 和 `tsconfig.build.json`，
+  不直接从精简目录运行 `tsc`。需要可选类型检查时，从上游 v1.4.0 `web/src` 取
+  `ui/coverColors.ts`、`ui/lyricStage.ts` 等纯类型依赖再检查。
 
 ## 相对上游 68af644 的改动
 
-完整 diff 在 `patches/`；`src.tar.gz` 解压出的 `src/` 是打完补丁后的结果。
+完整 diff 在 `patches/`；`src/` 里是打完补丁后的实际构建文件。
 
 1. **`ui/sandglint/settings.ts`**（patch 01）
    - `read()` 不再读 `localStorage`，只返回 `{...defaults}`；`save()` 直接返回 `false`
